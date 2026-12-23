@@ -2,7 +2,7 @@ import { qtyError } from "@/lib/pricing";
 export default function ProductCard({ product, value, onChange }) {
   const error = qtyError(value);
   const step = (d) => onChange(String(Math.min(99, Math.max(0, (Number(value) || 0) + d)) || ""));
-  const btn = "size-11 shrink-0 rounded-full bg-rose-100 transition active:scale-90 text-2xl text-rose-900 active:bg-rose-200";
+  const btn = "size-11 shrink-0 rounded-full bg-red-100 transition active:scale-90 text-2xl text-red-900 active:bg-red-200";
   return (
     <div className="py-3">
       <div className="flex items-center gap-2">
