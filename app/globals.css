@@ -1,1 +1,7 @@
 @import "tailwindcss";
+
+.fall { animation: fall linear infinite both; }
+.pop { display: inline-block; animation: pop 0.35s ease-out; }
+@keyframes fall { from { transform: translateY(-10vh) rotate(0); } to { transform: translateY(110vh) rotate(360deg); } }
+@keyframes pop { 50% { transform: scale(1.3); } }
+@media (prefers-reduced-motion: reduce) { .pop { animation: none; } }

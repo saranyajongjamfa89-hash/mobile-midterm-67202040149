@@ -34,16 +34,26 @@ export default function Home() {
 
   return (
     <div className="mx-auto min-h-dvh max-w-md px-4 pb-8">
-      <header className="py-5">
-        <h1 className="text-2xl font-bold text-rose-900">STVC New Year Treats</h1>
-        <p className="text-sm text-stone-600">{["เลือกขนมและวิธีรับสินค้า", "ตรวจสอบยอดชำระ", "รับคำสั่งจองแล้ว"][step - 1]}</p>
+      <div aria-hidden className="pointer-events-none fixed inset-0 z-20 overflow-hidden motion-reduce:hidden">
+        {Array.from({ length: 14 }, (_, i) => (
+          <span key={`${step}-${i}`} className="fall absolute top-0 opacity-70" style={{ left: `${(i * 37) % 95}%`, animationDelay: `${(i % 7) * (step === 3 ? 0.15 : 1.3)}s`, animationDuration: `${step === 3 ? 3 : 9 + (i % 4)}s` }}>
+            {step === 3 ? ["🎉", "✨", "🎊"][i % 3] : ["❄️", "✨"][i % 2]}
+          </span>))}
+      </div>
+      <header className="-mx-4 mb-4 rounded-b-[2rem] bg-gradient-to-br from-rose-900 via-rose-700 to-orange-500 px-4 py-6 text-center text-white shadow-lg">
+        <p className="animate-bounce text-4xl motion-reduce:animate-none" aria-hidden>🎁</p>
+        <h1 className="text-2xl font-bold">STVC New Year Treats</h1>
+        <p className="text-sm text-amber-100">{["เลือกขนมและวิธีรับสินค้า", "ตรวจสอบยอดชำระ", "รับคำสั่งจองแล้ว"][step - 1]}</p>
       </header>
 
       {step === 1 && (<main className="space-y-4">
-        <section>{PRODUCTS.map((p) => (
-          <ProductCard key={p.id} product={p} value={qty[p.id] ?? ""}
-            onChange={(v) => { setQty({ ...qty, [p.id]: v }); setMessage(""); }} />))}
-        </section>
+        {[...new Set(PRODUCTS.map((p) => p.group))].map((group) => (
+          <section key={group} className="rounded-3xl border border-rose-100 bg-white px-3 pt-3 shadow-lg shadow-rose-200/50">
+            <h2 className="text-lg font-bold text-rose-800">{group}</h2>
+            {PRODUCTS.filter((p) => p.group === group).map((p) => (
+              <ProductCard key={p.id} product={p} value={qty[p.id] ?? ""}
+                onChange={(v) => { setQty({ ...qty, [p.id]: v }); setMessage(""); }} />))}
+          </section>))}
         <fieldset className="grid grid-cols-2 gap-3">
           <legend className="mb-2 font-semibold">วิธีรับสินค้า</legend>
           {[["pickup", "รับที่จุดจำหน่าย"], ["delivery", `จัดส่ง +${DELIVERY_FEE} บาท`]].map(([v, label]) => (
@@ -51,10 +61,12 @@ export default function Home() {
               <input type="radio" name="method" className="sr-only" checked={method === v} onChange={() => setMethod(v)} />{label}
             </label>))}
         </fieldset>
-        <p className="rounded-xl bg-amber-100 p-3 text-sm">
-          {s.subtotal >= DISCOUNT_MIN ? "คุณได้รับส่วนลด 10% แล้ว" : `ซื้อเพิ่มอีก ${DISCOUNT_MIN - s.subtotal} บาท รับส่วนลด 10%`}
-        </p>
-        <p className="flex justify-between text-lg font-bold"><span>ยอดรวม</span><span>{s.subtotal.toLocaleString("th-TH")} บาท</span></p>
+        <div className="rounded-2xl bg-amber-100 p-3 text-sm">
+          <div className="mb-2 h-3 overflow-hidden rounded-full bg-white">
+            <div className="h-full rounded-full bg-gradient-to-r from-amber-400 to-rose-600 transition-all duration-500" style={{ width: `${Math.min(100, (s.subtotal / DISCOUNT_MIN) * 100)}%` }} />
+          </div>
+          {s.subtotal >= DISCOUNT_MIN ? "🎉 คุณได้รับส่วนลด 10% แล้ว" : `ซื้อเพิ่มอีก ${DISCOUNT_MIN - s.subtotal} บาท รับส่วนลด 10%`}
+        </div>
       </main>)}
 
       {step === 2 && (<main className="space-y-3">
@@ -73,7 +85,8 @@ export default function Home() {
         <SummaryCard summary={s} />
       </main>)}
 
-      <div className="mt-4 space-y-3">
+      <div className={`mt-4 space-y-3 ${step === 1 ? "sticky bottom-0 z-10 -mx-4 rounded-t-3xl bg-white/95 p-4 shadow-[0_-4px_16px_rgba(159,18,57,0.15)]" : ""}`}>
+        {step === 1 && <p className="flex justify-between text-lg font-bold"><span>ยอดรวม</span><span key={s.subtotal} className="pop text-rose-800">{s.subtotal.toLocaleString("th-TH")} บาท</span></p>}
         {message && <p role="alert" className="rounded-xl bg-red-100 p-3 text-red-800">{message}</p>}
         {step === 1 && <button className={main} onClick={next}>ดูสรุปยอด</button>}
         {step === 2 && (<>
